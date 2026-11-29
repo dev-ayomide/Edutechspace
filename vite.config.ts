@@ -13,8 +13,8 @@ export default defineConfig(({ mode }) => ({
   ],
   resolve: {
     alias: [
-      // The investor demo (src/demo) is only built with `--mode demo`. A normal production build swaps it for
-      // empty stand-ins, so none of the demo code or sample data ever ships to the live site.
+      // The investor demo (src/demo) is only built with `--mode demo` (npm run build:demo). Any other production
+      // build swaps it for empty stand-ins, so none of the demo code or sample data ever ships to the live site.
       ...(mode === 'production'
         ? [
             { find: '@/demo/client', replacement: fileURLToPath(new URL('./src/demo/stub-client.ts', import.meta.url)) },
@@ -24,6 +24,9 @@ export default defineConfig(({ mode }) => ({
       { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
     ],
   },
+  // A production build can never be a demo build, even if VITE_DEMO_MODE=true is set in the host's environment
+  // (a stray variable must not be able to break or replace the live site). The demo uses `--mode demo`.
+  define: mode === 'production' ? { 'import.meta.env.VITE_DEMO_MODE': '"false"' } : {},
   server: { port: 5173, host: true },
   build: {
     rollupOptions: {
