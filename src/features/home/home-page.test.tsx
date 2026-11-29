@@ -41,6 +41,19 @@ describe('HomePage', () => {
     ).toBeInTheDocument()
   })
 
+  it('keeps the base classes on the active platform chapter, slide and highlighted word', () => {
+    // Regression: `ch${'active'}` produced the class "chactive", which dropped every .ch style while it was active.
+    const { container } = renderWithProviders(<HomePage />)
+    const chapters = [...container.querySelectorAll('.chapters > div')]
+    expect(chapters).toHaveLength(4)
+    expect(chapters.every((c) => c.classList.contains('ch'))).toBe(true)
+    expect(chapters.filter((c) => c.classList.contains('active'))).toHaveLength(1)
+    const slides = [...container.querySelectorAll('.stage > div:not(.bg)')]
+    expect(slides.every((c) => c.classList.contains('slide'))).toBe(true)
+    expect(slides.filter((c) => c.classList.contains('active'))).toHaveLength(1)
+    expect(container.querySelectorAll('.statement .w.hl').length).toBeGreaterThan(0)
+  })
+
   it('lists live stacks as photo cards that open each stack page', async () => {
     renderWithProviders(<HomePage />)
     await waitFor(() =>
