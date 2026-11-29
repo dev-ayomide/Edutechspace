@@ -80,11 +80,10 @@ certificate name. e2e 96+/0 failed.
   `lenis/dist/lenis.css` is imported and `html.lenis { scroll-behavior: auto !important }`; Lenis uses `lerp: 0.18`
   (do NOT use `duration`: it restarts on every wheel event and stalls during continuous trackpad scrolling).
   Laptop section is 380vh (mobile 320vh).
-- Feedback videos: `scripts/walkthrough/tour.mjs` (public tour; wheel ticks spaced >=100 ms, headless Chrome needs it) +
-  `record.mjs` (roles) + `encode.sh`; output in `walkthrough/` (gitignored). Latest exec film:
-  `walkthrough/runtech-space-feedback-short-whatsapp.mp4` (70 s).
-- Sent to execs and leads with a note that access is by invite (students apply at /join and are admitted by a lead;
-  leads/others are invited by an admin). Next: collect their feedback and iterate.
+- Feedback round (current): short (70 s) and full (4 min 34 s, every role) videos were re-recorded after the scroll fix
+  and sent to execs and leads with a note that access is by invite. Videos, how to rebuild them, the exact message sent
+  and next steps: `docs/FEEDBACK_ROUND.md`. Next: collect their feedback and iterate (branch from `master`;
+  `feat/paper-design` is merged and done).
 Rejected work: `stash@{0}` (Geist/serif-accent version + feel lab); branch `feat/feel-lab` is obsolete.
 Other open items: real signatory names/signatures (demo placeholders live), privacy notice + terms, Supabase Pro plan and
 backups, delete the duplicate Vercel project (`edutechspace-g6l8`), error monitoring, lead email on new applications.

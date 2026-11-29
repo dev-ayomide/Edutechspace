@@ -34,7 +34,7 @@ do $$ declare t text; allowed text[] := array[
   'module_visible_to_member', 'module_open_to_me', 'assignment_stack_id', 'exam_stack_id',
   'can_read_exam_questions', 'storage_stack_id',
   -- RPCs, each enforcing its own authorisation
-  'create_lead_invitation', 'revoke_invitation', 'review_application', 'withdraw_from_active_stack',
+  'create_lead_invitation', 'create_student_invitation', 'revoke_invitation', 'review_application', 'withdraw_from_active_stack',
   'admin_set_role', 'remove_lead_from_stack', 'reorder_modules', 'reorder_lessons', 'complete_lesson',
   'submit_quiz', 'submit_assignment', 'grade_submission', 'save_quiz', 'my_progress', 'my_modules',
   'stack_roster', 'save_exam_questions', 'my_exam', 'start_exam', 'submit_exam', 'revoke_certificate',

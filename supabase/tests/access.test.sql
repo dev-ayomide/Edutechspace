@@ -94,6 +94,10 @@ do $$ declare n int; begin
     perform public.create_lead_invitation('x@x.test', (select id from public.stacks where slug = 'frontend'));
     raise exception 'student must not invite leads';
   exception when insufficient_privilege then null; end;
+  begin
+    perform public.create_student_invitation('x@x.test', (select id from public.stacks where slug = 'frontend'));
+    raise exception 'student must not invite students';
+  exception when insufficient_privilege then null; end;
 end $$;
 reset role;
 
@@ -198,6 +202,35 @@ insert into public.stack_members (user_id, stack_id)
 do $$ begin
   assert (select count(*) from public.stack_members where user_id = 'c0000000-0000-0000-0000-000000000001') = 2, 'membership history kept';
 end $$;
+
+-- ---------------------------------------------------------------- bulk student invitations
+set role authenticated;
+select set_config('request.jwt.claim.sub', :lead_fe, false);
+do $$ declare v_inv uuid; begin
+  v_inv := public.create_student_invitation('  New.Student@x.test ', (select id from public.stacks where slug = 'frontend'));
+  assert v_inv is not null, 'a lead can invite a new student to their own stack';
+  begin
+    perform public.create_student_invitation('new.student@x.test', (select id from public.stacks where slug = 'frontend'));
+    raise exception 'a second pending invitation must be refused';
+  exception when check_violation then null; end;
+  begin
+    perform public.create_student_invitation('other@x.test', (select id from public.stacks where slug = 'backend'));
+    raise exception 'a lead must not invite into another lead''s stack';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.create_student_invitation('lead.be@x.test', (select id from public.stacks where slug = 'frontend'));
+    raise exception 'a lead account cannot be invited as a student';
+  exception when check_violation then null; end;
+  begin
+    perform public.create_student_invitation('student.be@x.test', (select id from public.stacks where slug = 'frontend'));
+    raise exception 'a student already in an active stack is refused';
+  exception when check_violation then null; end;
+  begin
+    perform public.create_student_invitation('not-an-email', (select id from public.stacks where slug = 'frontend'));
+    raise exception 'an invalid email is refused';
+  exception when check_violation then null; end;
+end $$;
+reset role;
 
 -- ---------------------------------------------------------------- admin and lead invitations
 set role authenticated;

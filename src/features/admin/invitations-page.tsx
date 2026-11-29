@@ -1,5 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Users } from 'lucide-react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -12,6 +14,7 @@ import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { Table, Td, Th } from '@/components/ui/table'
+import { BulkInviteDialog } from '@/features/invites/bulk-invite-dialog'
 import { listStacks, stackKeys } from '@/features/stacks/api'
 import { friendlyError } from '@/lib/errors'
 import type { InvitationStatus } from '@/types/domain'
@@ -34,6 +37,7 @@ const date = (iso: string) =>
 
 export function InvitationsPage() {
   const queryClient = useQueryClient()
+  const [bulkOpen, setBulkOpen] = useState(false)
   const stacks = useQuery({ queryKey: stackKeys.all, queryFn: listStacks })
   const invitations = useQuery({ queryKey: adminKeys.invitations, queryFn: listInvitations })
   const {
@@ -78,8 +82,15 @@ export function InvitationsPage() {
     <>
       <PageHeader
         title="Lead invitations"
-        description="Invite stack leads by email. They set their own password."
+        description="Invite stack leads or students by email. They set their own password."
+        actions={
+          <Button variant="outline" onClick={() => setBulkOpen(true)}>
+            <Users className="size-4" aria-hidden="true" />
+            Invite many at once
+          </Button>
+        }
       />
+      <BulkInviteDialog open={bulkOpen} onOpenChange={setBulkOpen} stacks={activeStacks} allowLeads />
       <Card className="mb-8">
         <CardTitle>Invite a stack lead</CardTitle>
         <CardDescription className="mt-1">

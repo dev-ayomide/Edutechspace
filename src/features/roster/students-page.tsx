@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { PageHeader } from '@/components/page-header'
 import { EmptyState, ErrorState, LoadingState } from '@/components/states'
@@ -7,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Select } from '@/components/ui/select'
 import { Table, Td, Th } from '@/components/ui/table'
+import { BulkInviteDialog } from '@/features/invites/bulk-invite-dialog'
 import { useMyStacks } from '@/features/lead/use-my-stacks'
 import { friendlyError } from '@/lib/errors'
 import { fetchRoster, rosterKeys, type RosterRow } from './api'
@@ -22,6 +24,7 @@ export function StudentsPage() {
   const { stacks, selected, select, isPending: stacksPending, error: stacksError } = useMyStacks()
   const stackId = selected?.id ?? ''
   const [attemptsFor, setAttemptsFor] = useState<RosterRow | null>(null)
+  const [inviteOpen, setInviteOpen] = useState(false)
   const roster = useQuery({
     queryKey: rosterKeys.stack(stackId),
     queryFn: () => fetchRoster(stackId),
@@ -47,6 +50,19 @@ export function StudentsPage() {
       <PageHeader
         title="Students"
         description={`Everyone learning in ${selected.name}, with their progress.`}
+        actions={
+          <Button onClick={() => setInviteOpen(true)}>
+            <UserPlus className="size-4" aria-hidden="true" />
+            Invite students
+          </Button>
+        }
+      />
+      <BulkInviteDialog
+        open={inviteOpen}
+        onOpenChange={setInviteOpen}
+        stacks={[selected]}
+        defaultStackId={selected.id}
+        allowLeads={false}
       />
       {stacks.length > 1 && (
         <div className="mb-6 max-w-xs">

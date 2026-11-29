@@ -1,6 +1,7 @@
 /** Plain-language names for the actions the database records. */
 export const actionLabels: Record<string, string> = {
   invite_lead: 'Invited a stack lead',
+  invite_student: 'Invited a student',
   assign_lead: 'Assigned a lead to a stack',
   remove_lead: 'Removed a lead from a stack',
   revoke_invitation: 'Revoked an invitation',
