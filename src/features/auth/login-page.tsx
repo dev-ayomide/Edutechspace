@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { DemoLogin } from '@/demo/demo-login'
+import { IS_DEMO } from '@/lib/supabase'
 import { signInWithPassword } from './api'
 import { useAuth } from './auth-context'
 import { homeForRole } from './roles'
@@ -53,6 +55,11 @@ export function LoginPage() {
         <CardDescription className="mt-1">
           Sign in to continue learning or teaching.
         </CardDescription>
+        {IS_DEMO && (
+          <div className="mt-6">
+            <DemoLogin />
+          </div>
+        )}
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
           <div className="space-y-1.5">
             <Label htmlFor="email">Email</Label>
@@ -95,7 +102,7 @@ export function LoginPage() {
             </Link>
           </p>
         </form>
-        <p className="mt-6 text-center text-sm text-muted-foreground">
+        <p className="mt-6 text-center text-sm text-muted-foreground" hidden={IS_DEMO}>
           New here? Accounts are created when your application to join a stack is approved.
         </p>
       </Card>

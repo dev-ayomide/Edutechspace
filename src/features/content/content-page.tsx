@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { FileUp, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -23,6 +23,7 @@ import {
   setLessonPublished,
   setModulePublished,
 } from './api'
+import { ImportDialog } from './bulk/import-dialog'
 import { LessonDialog } from './lesson-dialog'
 import { ModuleCard } from './module-card'
 import { ModuleDialog } from './module-dialog'
@@ -44,6 +45,7 @@ export function ContentPage() {
     open: false,
     module: null,
   })
+  const [importOpen, setImportOpen] = useState(false)
   const [lessonDialog, setLessonDialog] = useState<{ open: boolean; target: LessonTarget | null }>({
     open: false,
     target: null,
@@ -117,10 +119,16 @@ export function ContentPage() {
         title="Content"
         description={`Modules and lessons for ${selected.name}. Drafts are hidden from students.`}
         actions={
-          <Button onClick={() => setModuleDialog({ open: true, module: null })}>
-            <Plus className="size-4" aria-hidden="true" />
-            New module
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setImportOpen(true)}>
+              <FileUp className="size-4" aria-hidden="true" />
+              Import course
+            </Button>
+            <Button onClick={() => setModuleDialog({ open: true, module: null })}>
+              <Plus className="size-4" aria-hidden="true" />
+              New module
+            </Button>
+          </div>
         }
       />
       {stacks.length > 1 && (
@@ -150,10 +158,16 @@ export function ContentPage() {
           title="No modules yet"
           description="Start with the first module of the stack, then add its lessons."
           action={
-            <Button onClick={() => setModuleDialog({ open: true, module: null })}>
-              <Plus className="size-4" aria-hidden="true" />
-              New module
-            </Button>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button variant="outline" onClick={() => setImportOpen(true)}>
+                <FileUp className="size-4" aria-hidden="true" />
+                Import a whole course
+              </Button>
+              <Button onClick={() => setModuleDialog({ open: true, module: null })}>
+                <Plus className="size-4" aria-hidden="true" />
+                New module
+              </Button>
+            </div>
           }
         />
       )}
@@ -208,6 +222,14 @@ export function ContentPage() {
         ))}
       </div>
 
+      <ImportDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        stackId={stackId}
+        stackName={selected.name}
+        hasExistingModules={modules.length > 0}
+        onImported={() => void refresh()}
+      />
       <ModuleDialog
         open={moduleDialog.open}
         onOpenChange={(open) => setModuleDialog((s) => ({ ...s, open }))}

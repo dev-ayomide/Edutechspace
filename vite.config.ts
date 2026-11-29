@@ -12,7 +12,17 @@ export default defineConfig(({ mode }) => ({
     siteMeta(siteAddress({ ...process.env, ...loadEnv(mode, process.cwd(), '') })),
   ],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: [
+      // The investor demo (src/demo) is only built with `--mode demo`. A normal production build swaps it for
+      // empty stand-ins, so none of the demo code or sample data ever ships to the live site.
+      ...(mode === 'production'
+        ? [
+            { find: '@/demo/client', replacement: fileURLToPath(new URL('./src/demo/stub-client.ts', import.meta.url)) },
+            { find: '@/demo/demo-login', replacement: fileURLToPath(new URL('./src/demo/stub-login.tsx', import.meta.url)) },
+          ]
+        : []),
+      { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
+    ],
   },
   server: { port: 5173, host: true },
   build: {
