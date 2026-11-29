@@ -269,7 +269,7 @@ function Statement() {
         <p ref={ref}>
           <span className="sr-only">{STATEMENT}</span>
           {words.map((w, i) => (
-            <span key={i} aria-hidden="true" className={`w${HIGHLIGHT.has(w) ? 'hl' : ''}`}>
+            <span key={i} aria-hidden="true" className={`w${HIGHLIGHT.has(w) ? ' hl' : ''}`}>
               {w}{' '}
             </span>
           ))}
@@ -422,7 +422,7 @@ function Platform() {
                   refs.current[i] = el
                 }}
                 data-slide={i}
-                className={`ch${active === i ? 'active' : ''}`}
+                className={`ch${active === i ? ' active' : ''}`}
               >
                 <span className="num">{num}</span>
                 <h3>{title}</h3>
@@ -436,7 +436,7 @@ function Platform() {
           <div className="stage" aria-hidden="true">
             <div className="bg" style={{ background: TINTS[active] }} />
             {chapters.map((_, i) => (
-              <div key={i} className={`slide${active === i ? 'active' : ''}`}>
+              <div key={i} className={`slide${active === i ? ' active' : ''}`}>
                 <PlatformSlide i={i} active={active === i} />
               </div>
             ))}

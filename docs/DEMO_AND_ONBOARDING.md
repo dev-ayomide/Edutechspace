@@ -79,11 +79,14 @@ Function calling Claude that outputs this same format, which the preview then ch
 ## 3. Bulk invites (after the demo)
 
 New in this change: `supabase/migrations/20261130000001_student_invitations.sql` and the Edge Function
-`supabase/functions/bulk-invite`. **Neither is live yet.** Before first use, with the CLI linked to the live project:
+`supabase/functions/bulk-invite`. **Both were applied to the live project on 2026-11-29.** To set up another project, with the CLI linked to it:
 
 ```bash
-supabase db push                          # applies only the new migration (never db reset)
-supabase functions deploy bulk-invite
+# 1. Apply ONLY the new migration. Do not use `supabase db push` here: the live project has no migration history
+#    recorded (everything was applied from the SQL editor), so a push would try to re-apply every migration.
+supabase db query --remote --yes -f supabase/migrations/20261130000001_student_invitations.sql
+# 2. Deploy only this function (add --use-api if Docker is not running)
+supabase functions deploy bulk-invite --use-api --yes
 ```
 
 Then onboard in this order:
