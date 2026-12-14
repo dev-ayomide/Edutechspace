@@ -199,7 +199,7 @@ export function BulkInviteDialog({
                 loading={sending}
                 onClick={() => void send(parsed.rows)}
               >
-                {sending && progress ? `Sending ${progress[0]} of ${progress[1]}` : `Send ${parsed.rows.length || ''} invitations`}
+                {sending && progress ? `Sending ${progress[0]} of ${progress[1]}` : `Send ${parsed.rows.length || ''} ${parsed.rows.length === 1 ? 'invitation' : 'invitations'}`}
               </Button>
             </DialogFooter>
           </div>

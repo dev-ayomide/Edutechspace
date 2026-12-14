@@ -16,7 +16,7 @@ const skipLink =
 /** Student top bar: text tabs with an underline for the current page, like the big course platforms. */
 const tabClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'flex h-16 items-center border-b px-1 text-sm font-semibold whitespace-nowrap transition-colors',
+    'flex h-11 items-center justify-center border-b px-1 text-sm font-semibold whitespace-nowrap transition-colors md:h-16',
     isActive
       ? 'border-foreground text-foreground'
       : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -25,7 +25,7 @@ const tabClass = ({ isActive }: { isActive: boolean }) =>
 /** Lead and admin sidebar: quiet list, current page marked with a tint and a bar. */
 const sideClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    'flex min-h-10 items-center rounded-md px-3 text-sm font-semibold whitespace-nowrap transition-colors',
+    'flex min-h-14 flex-col items-center justify-center gap-1 rounded-md px-1 text-center text-xs font-semibold transition-colors md:min-h-10 md:flex-row md:justify-start md:gap-0 md:px-3 md:text-left md:text-sm md:whitespace-nowrap',
     isActive
       ? 'bg-primary/10 text-primary shadow-[inset_3px_0_0_var(--primary)]'
       : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -80,16 +80,16 @@ export function AppShell({ role }: { role: Role }) {
         <a href="#main" className={skipLink}>
           Skip to content
         </a>
-        <header className="sticky top-0 z-30 border-b bg-background">
+        <header className="z-30 border-b bg-background md:sticky md:top-0">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 px-4 sm:px-6">
             <Link to="/" aria-label="RUNTech Space home" className="flex h-16 items-center">
               <Logo className="[&_img]:h-8" />
             </Link>
             <nav
               aria-label={`${areaLabel[role]} navigation`}
-              className="order-3 -mx-4 w-[calc(100%+2rem)] overflow-x-auto border-t px-4 md:order-none md:mx-0 md:w-auto md:border-t-0 md:px-0"
+              className="order-3 w-full border-t md:order-none md:w-auto md:border-t-0"
             >
-              <ul className="flex gap-6">
+              <ul className="grid grid-cols-3 gap-x-2 md:flex md:gap-6">
                 {items.map((item) => (
                   <li key={item.to}>
                     <NavLink to={item.to} end={item.end} className={tabClass}>
@@ -112,28 +112,28 @@ export function AppShell({ role }: { role: Role }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-surface md:flex-row">
+    <div className="relative flex min-h-dvh flex-col bg-surface md:flex-row">
       <a href="#main" className={skipLink}>
         Skip to content
       </a>
       <aside className="border-b bg-background md:sticky md:top-0 md:h-dvh md:w-60 md:shrink-0 md:overflow-y-auto md:border-r md:border-b-0">
-        <div className="flex items-center justify-between px-4 py-3 md:block md:py-5">
+        <div className="flex h-16 items-center px-4 md:block md:h-auto md:py-5">
           <Link to="/" aria-label="RUNTech Space home">
             <Logo className="[&_img]:h-8" />
           </Link>
-          <p className="text-xs font-bold tracking-wider text-muted-foreground uppercase md:mt-6 md:px-3">
+          <p className="hidden text-xs font-bold tracking-wider text-muted-foreground uppercase md:mt-6 md:block md:px-3">
             {areaLabel[role]}
           </p>
         </div>
         <nav
           aria-label={`${areaLabel[role]} navigation`}
-          className="overflow-x-auto px-2 pb-2 md:pb-4"
+          className="px-2 pb-2 md:pb-4"
         >
-          <ul className="flex gap-1 md:flex-col">
+          <ul className="grid grid-cols-4 gap-1 md:flex md:flex-col">
             {items.map((item) => (
               <li key={item.to}>
                 <NavLink to={item.to} end={item.end} className={sideClass}>
-                  <item.icon className="mr-3 size-4 shrink-0" aria-hidden="true" />
+                  <item.icon className="size-4 shrink-0 md:mr-3" aria-hidden="true" />
                   {item.label}
                 </NavLink>
               </li>
@@ -142,7 +142,7 @@ export function AppShell({ role }: { role: Role }) {
         </nav>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-end border-b bg-background px-4">
+        <header className="absolute top-0 right-0 flex h-16 items-center justify-end px-4 md:static md:border-b md:bg-background">
           <UserBar />
         </header>
         <main id="main" className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-8">
