@@ -89,7 +89,7 @@ export function StudentsPage() {
         />
       )}
       {roster.data && roster.data.length > 0 && (
-        <Table>
+        <Table stacked>
           <thead>
             <tr>
               <Th>Student</Th>
@@ -106,15 +106,17 @@ export function StudentsPage() {
           <tbody>
             {roster.data.map((r) => (
               <tr key={r.user_id}>
-                <Td>
+                <Td data-label="Student">
                   <p className="font-medium">{r.full_name ?? 'Name not set'}</p>
                   {r.status === 'completed' && <Badge variant="success">Completed</Badge>}
                 </Td>
-                <Td>
-                  <p>{r.email}</p>
-                  {r.phone && <p className="text-xs text-muted-foreground">{r.phone}</p>}
+                <Td data-label="Contact">
+                  <div>
+                    <p>{r.email}</p>
+                    {r.phone && <p className="text-xs text-muted-foreground">{r.phone}</p>}
+                  </div>
                 </Td>
-                <Td>
+                <Td data-label="Progress">
                   <div className="flex min-w-32 items-center gap-2">
                     <Progress
                       value={r.overall}
@@ -124,13 +126,13 @@ export function StudentsPage() {
                     <span className="w-9 text-right text-xs tabular-nums">{r.overall}%</span>
                   </div>
                 </Td>
-                <Td className="tabular-nums">
+                <Td data-label="Lessons" className="tabular-nums">
                   {r.lessons_done} / {r.lessons_total}
                 </Td>
-                <Td className="tabular-nums">
+                <Td data-label="Assignments" className="tabular-nums">
                   {r.assignments_passed} / {r.assignments_total}
                 </Td>
-                <Td className="text-muted-foreground">{daysAgo(r.last_activity)}</Td>
+                <Td data-label="Last activity" className="text-muted-foreground">{daysAgo(r.last_activity)}</Td>
                 <Td>
                   <Button size="sm" variant="outline" onClick={() => setAttemptsFor(r)}>
                     Attempts

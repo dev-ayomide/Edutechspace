@@ -64,7 +64,7 @@ export function ModuleCard({
             <p className="mt-1 text-sm text-muted-foreground">{module.description}</p>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-1">
+        <div className="flex flex-wrap items-center gap-0 max-sm:[&_button]:px-2.5 sm:gap-1">
           <Button
             variant="ghost"
             size="sm"
