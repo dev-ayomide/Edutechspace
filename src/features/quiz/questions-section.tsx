@@ -1,4 +1,5 @@
-import { Plus, Trash2 } from 'lucide-react'
+import { ClipboardPaste, Plus, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 import {
   useFieldArray,
   useFormContext,
@@ -14,7 +15,8 @@ import { FormField } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { blankQuestion, type QuestionInput } from './schemas'
+import { PasteQuestionsDialog } from './paste-questions-dialog'
+import { blankQuestion, toFormQuestions, type QuestionInput, type QuestionWithKey } from './schemas'
 
 /** The only shape this section needs from its parent form. */
 export interface QuestionsForm {
@@ -35,7 +37,17 @@ export function QuestionsSection({ emptyHint }: { emptyHint: string }) {
     register,
     formState: { errors },
   } = form
-  const { fields, append, remove } = useFieldArray({ control, name: 'questions' })
+  const { fields, append, remove, replace } = useFieldArray({ control, name: 'questions' })
+  const [pasting, setPasting] = useState(false)
+
+  const addPasted = (pasted: QuestionWithKey[]) => {
+    const added = toFormQuestions(pasted)
+    // Drop the untouched blank question a new quiz starts with, so it does not block saving.
+    const current = form.getValues('questions') ?? []
+    const allBlank = current.every((q) => !q.prompt.trim() && q.options.every((o) => !o.text.trim()))
+    if (allBlank) replace(added)
+    else append(added)
+  }
 
   return (
     <section aria-labelledby="questions-heading" className="space-y-4">
@@ -43,10 +55,16 @@ export function QuestionsSection({ emptyHint }: { emptyHint: string }) {
         <h3 id="questions-heading" className="font-semibold">
           Questions
         </h3>
-        <Button type="button" variant="outline" size="sm" onClick={() => append(blankQuestion())}>
-          <Plus className="size-4" aria-hidden="true" />
-          Add question
-        </Button>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={() => setPasting(true)}>
+            <ClipboardPaste className="size-4" aria-hidden="true" />
+            Paste many
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => append(blankQuestion())}>
+            <Plus className="size-4" aria-hidden="true" />
+            Add question
+          </Button>
+        </div>
       </div>
       {fields.length === 0 && <p className="text-sm text-muted-foreground">{emptyHint}</p>}
       {errors.questions?.message && (
@@ -64,6 +82,7 @@ export function QuestionsSection({ emptyHint }: { emptyHint: string }) {
           error={errors.questions?.[qi]}
         />
       ))}
+      <PasteQuestionsDialog open={pasting} onOpenChange={setPasting} onAdd={addPasted} />
     </section>
   )
 }
