@@ -295,6 +295,27 @@ export function parseOutline(input: string): ParsedCourse {
   return { modules, issues }
 }
 
+// ---------------------------------------------------------------- questions only
+
+/**
+ * Just the questions, for filling a quiz or the final exam in one paste. Same "Q:" and "- [x]" lines as the
+ * outline; any "#" heading lines are ignored, so a quiz copied out of a course outline pastes cleanly.
+ */
+export function parseQuestions(input: string): { questions: ImportQuestion[]; issues: ImportIssue[] } {
+  const lines = input.replace(/\r\n?/g, '\n').split('\n')
+  const body = lines.map((l) => (l.trimStart().startsWith('#') ? '' : l))
+  const parsed = parseOutline(['# Questions', '## Quiz: Questions', ...body].join('\n'))
+  const questions = parsed.modules[0]?.assignment?.questions ?? []
+  // Problems inside a question are reported against the quiz heading (line 2); those keep no line of their own.
+  const issues = parsed.issues
+    .filter((i) => questions.length > 0 || !/has no questions yet/.test(i.message))
+    .map((i) => ({ ...i, line: Math.max(0, i.line - 2), message: i.message.replace(/^Questions, q/, 'Q') }))
+  if (questions.length === 0) {
+    return { questions, issues: [{ line: 0, severity: 'error', message: 'No questions found. Start each one with "Q:".' }] }
+  }
+  return { questions, issues }
+}
+
 // ---------------------------------------------------------------- CSV
 
 /** Minimal RFC 4180 parser: quoted fields, doubled quotes, commas or tabs (pasting from a sheet gives tabs). */

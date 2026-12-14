@@ -54,6 +54,7 @@ export function ImportDialog({
       )
       setText('')
       setFileName('')
+      setPublish(false)
       onOpenChange(false)
       onImported()
     },
