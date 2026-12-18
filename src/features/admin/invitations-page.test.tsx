@@ -1,5 +1,6 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { toast } from 'sonner'
 import { renderWithProviders } from '@/test/render'
 import * as api from './api'
 import { InvitationsPage } from './invitations-page'
@@ -8,6 +9,7 @@ vi.mock('./api', async (orig) => ({
   ...(await orig<typeof api>()),
   inviteLead: vi.fn(),
   listInvitations: vi.fn(),
+  resendInvitation: vi.fn(),
   revokeInvitation: vi.fn(),
 }))
 vi.mock('@/features/stacks/api', () => ({
@@ -26,8 +28,9 @@ const invitation = {
   stack_id: 'fe',
   status: 'pending' as const,
   created_at: '2026-10-01T00:00:00Z',
-  expires_at: '2026-10-15T00:00:00Z',
-  stacks: { name: 'Frontend Development' },
+  last_sent_at: '2026-10-01T00:00:00Z',
+  stack_name: 'Frontend Development',
+  progress: 'sent' as const,
 }
 
 describe('InvitationsPage', () => {
@@ -64,5 +67,34 @@ describe('InvitationsPage', () => {
       screen.getByRole('button', { name: /Revoke invitation for pending@x.test/ }),
     )
     await waitFor(() => expect(api.revokeInvitation).toHaveBeenCalledWith('i1'))
+  })
+
+  it('shows how far people really got, and only offers Resend to those who have not joined', async () => {
+    const accepted = { ...invitation, status: 'accepted' as const }
+    vi.mocked(api.listInvitations).mockResolvedValue([
+      { ...accepted, id: 's', email: 'sent@x.test', progress: 'sent' },
+      { ...accepted, id: 'o', email: 'opened@x.test', progress: 'opened' },
+      { ...accepted, id: 'j', email: 'joined@x.test', progress: 'joined' },
+    ])
+    renderWithProviders(<InvitationsPage />)
+    const row = async (email: string) => (await screen.findByText(email)).closest('tr')!
+    expect(await row('sent@x.test')).toHaveTextContent('Sent')
+    expect(await row('opened@x.test')).toHaveTextContent('Link opened')
+    expect(await row('joined@x.test')).toHaveTextContent('Joined')
+    expect(screen.queryByText('accepted')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /joined@x.test/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Revoke/ })).not.toBeInTheDocument()
+
+    vi.mocked(api.resendInvitation).mockResolvedValue({ kind: 'password' })
+    await userEvent.click(screen.getByRole('button', { name: 'Resend invitation to opened@x.test' }))
+    await waitFor(() => expect(api.resendInvitation).toHaveBeenCalledWith('o'))
+    expect(toast.success).toHaveBeenCalledWith(expect.stringMatching(/password email/))
+  })
+
+  it('shows the reason when resending fails', async () => {
+    vi.mocked(api.resendInvitation).mockRejectedValue(new Error('This person has already joined'))
+    renderWithProviders(<InvitationsPage />)
+    await userEvent.click(await screen.findByRole('button', { name: /Resend invitation/ }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('This person has already joined'))
   })
 })

@@ -4,6 +4,7 @@ export const actionLabels: Record<string, string> = {
   invite_student: 'Invited a student',
   assign_lead: 'Assigned a lead to a stack',
   remove_lead: 'Removed a lead from a stack',
+  resend_invitation: 'Resent an invitation',
   revoke_invitation: 'Revoked an invitation',
   approve_application: 'Approved an application',
   reject_application: 'Rejected an application',

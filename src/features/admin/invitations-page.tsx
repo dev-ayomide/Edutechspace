@@ -17,8 +17,8 @@ import { Table, Td, Th } from '@/components/ui/table'
 import { BulkInviteDialog } from '@/features/invites/bulk-invite-dialog'
 import { listStacks, stackKeys } from '@/features/stacks/api'
 import { friendlyError } from '@/lib/errors'
-import type { InvitationStatus } from '@/types/domain'
-import { adminKeys, inviteLead, listInvitations, revokeInvitation } from './api'
+import type { InvitationProgress } from '@/types/domain'
+import { adminKeys, inviteLead, listInvitations, resendInvitation, revokeInvitation } from './api'
 
 const schema = z.object({
   email: z.string().trim().min(1, 'Enter an email').email('Enter a valid email'),
@@ -26,10 +26,15 @@ const schema = z.object({
 })
 type FormValues = z.infer<typeof schema>
 
-const statusBadge: Record<InvitationStatus, 'warning' | 'success' | 'neutral'> = {
-  pending: 'warning',
-  accepted: 'success',
-  revoked: 'neutral',
+const progressBadge: Record<
+  InvitationProgress,
+  { label: string; variant: 'warning' | 'success' | 'neutral' }
+> = {
+  sent: { label: 'Sent', variant: 'neutral' },
+  opened: { label: 'Link opened', variant: 'warning' },
+  joined: { label: 'Joined', variant: 'success' },
+  revoked: { label: 'Revoked', variant: 'neutral' },
+  removed: { label: 'Account deleted', variant: 'neutral' },
 }
 
 const date = (iso: string) =>
@@ -74,6 +79,19 @@ export function InvitationsPage() {
       await queryClient.invalidateQueries({ queryKey: adminKeys.overview })
     },
     onError: (e) => toast.error(friendlyError(e)),
+  })
+
+  const resend = useMutation({
+    mutationFn: (inv: { id: string; email: string }) => resendInvitation(inv.id),
+    onSuccess: async ({ kind }, inv) => {
+      toast.success(
+        kind === 'password'
+          ? `${inv.email} had already opened the link, so we sent a password email to finish setting up.`
+          : `Invitation sent again to ${inv.email}. Only the newest link works.`,
+      )
+      await queryClient.invalidateQueries({ queryKey: adminKeys.invitations })
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : friendlyError(e)),
   })
 
   const activeStacks = stacks.data?.filter((s) => s.is_active) ?? []
@@ -133,7 +151,10 @@ export function InvitationsPage() {
         </form>
       </Card>
 
-      <h2 className="mb-3 text-lg font-semibold">Invitations</h2>
+      <h2 className="text-lg font-semibold">Invitations</h2>
+      <p className="mt-1 mb-3 text-sm text-muted-foreground">
+        “Link opened” means they clicked the email but have not finished setting up their account.
+      </p>
       {invitations.isPending && <LoadingState rows={2} />}
       {invitations.error && (
         <ErrorState
@@ -155,7 +176,7 @@ export function InvitationsPage() {
               <Th>Role</Th>
               <Th>Stack</Th>
               <Th>Status</Th>
-              <Th>Sent</Th>
+              <Th>Last sent</Th>
               <Th>
                 <span className="sr-only">Actions</span>
               </Th>
@@ -166,14 +187,28 @@ export function InvitationsPage() {
               <tr key={inv.id}>
                 <Td className="font-medium">{inv.email}</Td>
                 <Td>{inv.role === 'stack_lead' ? 'Stack lead' : 'Student'}</Td>
-                <Td>{inv.stacks?.name ?? '-'}</Td>
+                <Td>{inv.stack_name}</Td>
                 <Td>
-                  <Badge variant={statusBadge[inv.status]}>{inv.status}</Badge>
+                  <Badge variant={progressBadge[inv.progress].variant}>
+                    {progressBadge[inv.progress].label}
+                  </Badge>
                 </Td>
-                <Td>{date(inv.created_at)}</Td>
+                <Td>{date(inv.last_sent_at)}</Td>
                 <Td>
-                  {inv.status === 'pending' && (
-                    <div className="flex justify-end">
+                  <div className="flex justify-end gap-1">
+                    {(inv.progress === 'sent' || inv.progress === 'opened') && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        aria-label={`Resend invitation to ${inv.email}`}
+                        loading={resend.isPending && resend.variables.id === inv.id}
+                        disabled={resend.isPending}
+                        onClick={() => resend.mutate(inv)}
+                      >
+                        Resend
+                      </Button>
+                    )}
+                    {inv.status === 'pending' && (
                       <Button
                         variant="ghost"
                         size="sm"
@@ -183,8 +218,8 @@ export function InvitationsPage() {
                       >
                         Revoke
                       </Button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </Td>
               </tr>
             ))}

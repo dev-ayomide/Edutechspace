@@ -18,7 +18,7 @@ npm test               # 360+ unit tests (Vitest, jsdom)
 npm run typecheck && npm run lint && npm run build
 npm run db:test        # every migration + RLS tests on a throwaway local Postgres (no Docker needed)
 npm run setup:sql      # regenerate supabase/setup/all-migrations.sql (a test checks it is current)
-npm run setup:verify   # 13 live checks against the Supabase project in .env (all should PASS)
+npm run setup:verify   # 15 live checks against the Supabase project in .env (all should PASS)
 ```
 
 End-to-end test + walkthrough videos against a LOCAL Supabase: `docs/WALKTHROUGH.md` (`scripts/walkthrough/record.mjs`).
@@ -28,13 +28,14 @@ End-to-end test + walkthrough videos against a LOCAL Supabase: `docs/WALKTHROUGH
 - `src/features/<area>/`: pages, `api.ts` (Supabase calls), tests. Areas: auth, admissions, learning, assignments, quiz,
   exams, certificates, content, reviews, roster, lead, admin, stacks, home, profile, design (dev-only pages).
 - `src/components/` shared UI (`ui/` primitives). `src/lib/` helpers (`errors.ts` friendly messages, `embed.ts`).
-- `supabase/migrations/` (apply in order), `supabase/functions/` (invite-user, review-application, send-certificate-email),
+- `supabase/migrations/` (apply in order), `supabase/functions/` (invite-user, bulk-invite, resend-invitation, review-application,
+  send-certificate-email),
   `supabase/tests/*.test.sql`, `supabase/config.toml` (LOCAL stack settings only).
 - Dev-only routes (excluded from production builds): `/_preview/*` (student screens with sample data), `/_design`, `/_lab`.
 
 ## Live setup (done, 2026-11-17)
 
-- Supabase project ref `cedrstahndkuzsxfedgf`: all migrations through `20261116000001` applied; 3 Edge Functions deployed;
+- Supabase project ref `cedrstahndkuzsxfedgf`: all migrations through `20261218000001` applied; 5 Edge Functions deployed;
   secrets SITE_URL / RESEND_API_KEY / EMAIL_FROM set; Site URL + redirect URLs + custom SMTP (Resend) configured.
   The Supabase CLI in this folder is **linked to the live project**.
 - Email: Resend, sending domain `send.runtechspace.com.ng` (verified). DNS at Whogohost. `VITE_SITE_URL` set on Vercel.
@@ -47,6 +48,8 @@ End-to-end test + walkthrough videos against a LOCAL Supabase: `docs/WALKTHROUGH
   would wipe live data. Plain `supabase db reset` / `supabase start` only touch the local Docker stack.
 - New SQL: add a migration, update `supabase/tests/hardening.test.sql` allowlists for any new function callable by
   anon/authenticated, run `npm run db:test` and `npm run setup:sql`. Security-definer functions pin `search_path`.
+- `invitations.status` becomes `accepted` when the invite email is SENT (the auth account is created then). Show
+  `progress` from `list_invitations()` instead (sent / opened / joined).
 - PostgREST returns a one-to-one embed (unique FK, e.g. `modules -> assignments`) as an object or null, not an array:
   normalise with `asList` (`src/lib/embed.ts`). Tables with two FKs to `profiles` need the FK named in the embed.
   Unit tests mock data and will not catch these: run the walkthrough after changing queries.

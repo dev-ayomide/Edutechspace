@@ -46,6 +46,6 @@ describe('AdminOverviewPage', () => {
     )
     renderWithProviders(<AdminOverviewPage />)
     expect(await screen.findByText('No applications waiting')).toBeInTheDocument()
-    expect(screen.getByText('No pending invitations')).toBeInTheDocument()
+    expect(screen.getByText('Everyone invited has joined')).toBeInTheDocument()
   })
 })

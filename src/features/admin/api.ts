@@ -32,7 +32,9 @@ export async function fetchOverview(): Promise<AdminOverview> {
       headCount(supabase.from('stacks').select('*', head).eq('is_active', true)),
       headCount(supabase.from('profiles').select('*', head).eq('role', 'stack_lead')),
       headCount(supabase.from('stack_members').select('*', head).eq('status', 'active')),
-      headCount(supabase.from('invitations').select('*', head).eq('status', 'pending')),
+      listInvitations().then(
+        (all) => all.filter((i) => i.progress === 'sent' || i.progress === 'opened').length,
+      ),
       headCount(supabase.from('stack_applications').select('*', head).eq('status', 'pending')),
       headCount(supabase.from('certificate_signatories').select('*', head).eq('is_active', true)),
     ])
@@ -40,12 +42,19 @@ export async function fetchOverview(): Promise<AdminOverview> {
 }
 
 export async function listInvitations(): Promise<Invitation[]> {
-  const { data, error } = await supabase
-    .from('invitations')
-    .select('id, email, role, stack_id, status, created_at, expires_at, stacks(name)')
-    .order('created_at', { ascending: false })
+  const { data, error } = await supabase.rpc('list_invitations')
   if (error) throw error
-  return data as unknown as Invitation[]
+  return (data ?? []) as Invitation[]
+}
+
+/** The message an Edge Function sent back, or a general one. */
+async function functionError(error: unknown): Promise<Error> {
+  const response = (error as { context?: Response }).context
+  if (response && typeof response.json === 'function') {
+    const body = (await response.json().catch(() => null)) as { error?: string } | null
+    if (body?.error) return new Error(body.error)
+  }
+  return new Error('Could not send the invitation.')
 }
 
 export type InviteResult = { status: 'invited' | 'assigned' }
@@ -55,16 +64,17 @@ export async function inviteLead(email: string, stackId: string): Promise<Invite
   const { data, error } = await supabase.functions.invoke('invite-user', {
     body: { email, stack_id: stackId },
   })
-  if (error) {
-    let message = 'Could not send the invitation.'
-    const response = (error as { context?: Response }).context
-    if (response && typeof response.json === 'function') {
-      const body = (await response.json().catch(() => null)) as { error?: string } | null
-      if (body?.error) message = body.error
-    }
-    throw new Error(message)
-  }
+  if (error) throw await functionError(error)
   return data as InviteResult
+}
+
+/** Sends the email again. 'password' means they had opened the link, so they get the password email instead. */
+export async function resendInvitation(id: string): Promise<{ kind: 'invite' | 'password' }> {
+  const { data, error } = await supabase.functions.invoke('resend-invitation', {
+    body: { invitation_id: id },
+  })
+  if (error) throw await functionError(error)
+  return data as { kind: 'invite' | 'password' }
 }
 
 export async function revokeInvitation(id: string) {

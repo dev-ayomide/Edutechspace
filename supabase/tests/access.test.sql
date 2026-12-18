@@ -260,6 +260,55 @@ do $$ begin
   ), 'invited lead is assigned to the stack';
 end $$;
 
+-- ---------------------------------------------------------------- invitation progress and resending
+set role authenticated;
+select set_config('request.jwt.claim.sub', :lead_fe, false);
+do $$ begin
+  begin perform * from public.list_invitations(); raise exception 'a lead must not list invitations';
+  exception when insufficient_privilege then null; end;
+  begin perform * from public.resend_invitation(gen_random_uuid()); raise exception 'a lead must not resend';
+  exception when insufficient_privilege then null; end;
+  begin perform public.invitation_progress(gen_random_uuid()); raise exception 'the helper is internal';
+  exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub', :admin, false);
+do $$ declare v record; begin
+  select * into v from public.list_invitations() where email = 'new.lead@x.test';
+  assert v.status = 'accepted' and v.progress = 'sent', 'emailed but not opened is "sent", whatever status says';
+  select * into v from public.resend_invitation(v.id);
+  assert v.email = 'new.lead@x.test' and v.progress = 'sent', 'can be resent';
+end $$;
+reset role;
+update auth.users set email_confirmed_at = now() + interval '1 second', last_sign_in_at = now() + interval '1 second' where email = 'new.lead@x.test';
+do $$ begin
+  assert (select public.invitation_progress(id) from public.invitations where email = 'new.lead@x.test') = 'opened', 'opened, not finished';
+end $$;
+update auth.users set email_confirmed_at = now() - interval '1 hour', last_sign_in_at = now() - interval '1 hour' where email = 'new.lead@x.test';
+update public.profiles set full_name = 'New Lead' where email = 'new.lead@x.test';
+do $$ declare v_id uuid := (select id from public.invitations where email = 'new.lead@x.test'); begin
+  assert public.invitation_progress(v_id) = 'joined', 'saving the name on the set-up page means joined';
+end $$;
+-- someone who set their password through "Forgot password" counts as joined once they sign in again
+update auth.users set email_confirmed_at = now() + interval '1 hour', last_sign_in_at = now() + interval '2 hours' where email = 'new.lead@x.test';
+do $$ begin
+  assert (select public.invitation_progress(id) from public.invitations where email = 'new.lead@x.test') = 'joined', 'a later sign-in means joined';
+end $$;
+-- a lapsed pending invitation is renewed, so the account still joins its stack
+update public.invitations set expires_at = now() - interval '1 day' where email = 'new.student@x.test';
+set role authenticated;
+do $$ declare v_id uuid; begin
+  select id into v_id from public.list_invitations() where email = 'new.lead@x.test';
+  begin perform * from public.resend_invitation(v_id); raise exception 'joined people are not re-invited';
+  exception when check_violation then null; end;
+  select id into v_id from public.list_invitations() where email = 'new.student@x.test';
+  perform * from public.resend_invitation(v_id);
+  assert (select expires_at > now() from public.invitations where id = v_id), 'renewed';
+  perform public.revoke_invitation(v_id);
+  begin perform * from public.resend_invitation(v_id); raise exception 'revoked invitations stay revoked';
+  exception when check_violation then null; end;
+end $$;
+reset role;
+
 -- an uninvited sign-up is just a student with no stack, never an elevated role
 insert into auth.users (id, email) values ('c3000000-0000-0000-0000-000000000001', 'random@x.test');
 do $$ begin

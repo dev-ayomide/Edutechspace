@@ -110,7 +110,7 @@ await check('Public sign-up is switched OFF', async () => {
   return data.user ? ['FAIL', `sign-up is ENABLED and created ${email}. Turn it off in Authentication > Sign In / Providers, then delete that user`] : ['WARN', 'unclear']
 })
 
-for (const fn of ['invite-user', 'review-application', 'send-certificate-email']) {
+for (const fn of ['invite-user', 'bulk-invite', 'resend-invitation', 'review-application', 'send-certificate-email']) {
   await check(`Edge Function "${fn}" is deployed and requires sign-in`, async () => {
     const res = await fetch(`${url}/functions/v1/${fn}`, { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: '{}' })
     if (res.status === 404) return ['FAIL', 'not deployed yet']

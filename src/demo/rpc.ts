@@ -390,6 +390,17 @@ export const rpcs: Record<string, (args: any) => any> = {
     audit('reissue_certificate', 'certificate', id, { replaces: p_id })
     return id
   },
+  list_invitations() {
+    requireAdmin()
+    return table('invitations')
+      .map((i): Row => ({
+        ...i,
+        stack_name: find('stacks', i.stack_id)?.name ?? '-',
+        progress: i.status === 'pending' ? 'sent' : i.status === 'accepted' ? 'joined' : 'revoked',
+        last_sent_at: i.last_sent_at ?? i.created_at,
+      }))
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+  },
   revoke_invitation({ p_invitation_id }) {
     requireAdmin()
     const i = find('invitations', p_invitation_id)
@@ -476,6 +487,14 @@ export const functions: Record<string, (body: any) => any> = {
     if (!EMAIL.test(e)) fail('Enter a valid email address.', 'P0001')
     const r = inviteOne(e, stack_id, 'stack_lead')
     return r === 'invited' ? { status: 'invited' } : { status: 'assigned' }
+  },
+  'resend-invitation'({ invitation_id }) {
+    requireAdmin()
+    const i = find('invitations', invitation_id)
+    if (!i || i.status !== 'pending') fail('This invitation is no longer active. Send a new one instead.')
+    i!.last_sent_at = now()
+    audit('resend_invitation', 'invitation', invitation_id, { email: i!.email })
+    return { status: 'resent', kind: 'invite' }
   },
   'bulk-invite'({ stack_id, role, rows }) {
     const results = (rows as { email: string; full_name?: string }[]).map((row) => {

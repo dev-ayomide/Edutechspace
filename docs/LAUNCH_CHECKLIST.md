@@ -18,7 +18,7 @@ Nothing here has been run against a live Supabase project yet, so treat the firs
 
 ## 2. Edge Functions
 
-- [ ] `supabase functions deploy invite-user review-application send-certificate-email`
+- [ ] `supabase functions deploy invite-user bulk-invite resend-invitation review-application send-certificate-email`
 - [ ] `supabase secrets set SITE_URL=https://your-domain RESEND_API_KEY=... EMAIL_FROM="RUNTech Space <certificates@your-domain>"` (**you**: choose the email provider; Resend is assumed and isolated in `send-certificate-email`).
 - [ ] Verify the sending domain (SPF, DKIM) with the provider so invitations and certificates do not land in spam.
 - [ ] Invite a test lead and approve a test application; confirm both emails arrive and the links open `/accept-invite`.
@@ -60,6 +60,6 @@ Nothing here has been run against a live Supabase project yet, so treat the firs
 
 - Lesson videos cannot carry caption tracks yet (accessibility gap; needs a design decision on caption upload).
 - The PDF certificate uses a built-in font covering Latin-1, so diacritics (e.g. Yoruba ọ, ẹ) print as their base letters; the on-screen certificate and verification page are exact.
-- A failed invitation email is reported to the reviewer but has no resend button; the person can use "Forgot password" with the invited address to get in.
+- Only admins can resend an invitation (Admin > Lead invitations > Resend); leads cannot see invitation status for their students.
 - Leads are not emailed about new applications; they see them on their overview.
 - The hero image is a stock photo; the dark-theme logo is derived from the supplied light logo (the supplied dark file had smudged edges). Vector (SVG) logo files would be better than PNG.
