@@ -38,7 +38,7 @@ export function AdminOverviewPage() {
             <StatCard label="Active stacks" value={data.stacks} />
             <StatCard label="Stack leads" value={data.leads} />
             <StatCard label="Students in a stack" value={data.students} />
-            <StatCard label="Pending invitations" value={data.pendingInvitations} />
+            <StatCard label="Not joined yet" value={data.pendingInvitations} />
           </dl>
 
           <section aria-labelledby="attention" className="mt-10">
@@ -55,8 +55,8 @@ export function AdminOverviewPage() {
               <AttentionCard
                 to="/admin/invitations"
                 count={data.pendingInvitations}
-                label="invitations not accepted yet"
-                emptyLabel="No pending invitations"
+                label="invited people have not joined yet"
+                emptyLabel="Everyone invited has joined"
               />
             </div>
             {data.activeSignatories === 0 && (

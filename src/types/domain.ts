@@ -20,16 +20,19 @@ export interface Stack {
 }
 
 export type InvitationStatus = 'pending' | 'accepted' | 'revoked'
+/** How far the person really got. `status` says 'accepted' as soon as the email is sent, so never show it. */
+export type InvitationProgress = 'sent' | 'opened' | 'joined' | 'revoked' | 'removed'
 
 export interface Invitation {
   id: string
   email: string
   role: 'student' | 'stack_lead'
   stack_id: string
+  stack_name: string
   status: InvitationStatus
+  progress: InvitationProgress
   created_at: string
-  expires_at: string
-  stacks: { name: string } | null
+  last_sent_at: string
 }
 
 export const LESSON_TYPES = ['video', 'pdf', 'text'] as const

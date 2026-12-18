@@ -114,7 +114,10 @@ describe('demo backend', () => {
     const { fetchOverview, listInvitations, listAuditLog } = await import('@/features/admin/api')
     const o = await fetchOverview()
     expect(o).toMatchObject({ stacks: 8, leads: 2, pendingApplications: 4 })
-    expect((await listInvitations())[0]!.stacks?.name).toBeTruthy()
+    const invitations = await listInvitations()
+    expect(invitations[0]).toMatchObject({ stack_name: expect.any(String), progress: 'sent' })
+    const { resendInvitation } = await import('@/features/admin/api')
+    expect(await resendInvitation(invitations[0]!.id)).toMatchObject({ kind: 'invite' })
     expect((await listAuditLog(10)).length).toBeGreaterThan(0)
     const { listStackSummaries } = await import('@/features/stacks/api')
     const fe = (await listStackSummaries()).find((s) => s.slug === 'frontend')!
