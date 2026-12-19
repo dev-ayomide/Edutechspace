@@ -24,6 +24,8 @@ export interface NavItem {
   /** Phase of the PRD in which this screen is built; absent when it exists already. */
   phase?: number
   end?: boolean
+  /** Heading this item sits under in the lead and admin menus. */
+  group?: string
   icon: LucideIcon
 }
 
@@ -44,26 +46,26 @@ export const navByRole: Record<Role, NavItem[]> = {
   ],
   stack_lead: [
     { to: '/lead', label: 'Overview', end: true, icon: LayoutDashboard },
-    { to: '/lead/content', label: 'Content', icon: BookOpen },
-    { to: '/lead/exam', label: 'Final exam', icon: PenSquare },
-    { to: '/lead/applications', label: 'Applications', icon: Inbox },
-    { to: '/lead/reviews', label: 'Review queue', icon: ClipboardCheck },
-    { to: '/lead/students', label: 'Students', icon: GraduationCap },
+    { to: '/lead/content', label: 'Content', group: 'Teaching', icon: BookOpen },
+    { to: '/lead/exam', label: 'Final exam', group: 'Teaching', icon: PenSquare },
+    { to: '/lead/reviews', label: 'Review queue', group: 'Teaching', icon: ClipboardCheck },
+    { to: '/lead/applications', label: 'Applications', group: 'People', icon: Inbox },
+    { to: '/lead/students', label: 'Students', group: 'People', icon: GraduationCap },
     { to: '/lead/profile', label: 'Profile', icon: UserRound },
   ],
   admin: [
     { to: '/admin', label: 'Overview', end: true, icon: LayoutDashboard },
-    { to: '/admin/stacks', label: 'Stacks', icon: Layers },
-    { to: '/admin/applications', label: 'Applications', icon: Inbox },
-    { to: '/admin/content', label: 'Content', icon: BookOpen },
-    { to: '/admin/exam', label: 'Final exams', icon: PenSquare },
-    { to: '/admin/students', label: 'Students', icon: GraduationCap },
-    { to: '/admin/reviews', label: 'Review queue', icon: ClipboardCheck },
-    { to: '/admin/invitations', label: 'Lead invitations', icon: Mail },
-    { to: '/admin/users', label: 'Users', icon: Users },
-    { to: '/admin/signatories', label: 'Signatories', icon: PenLine },
-    { to: '/admin/certificates', label: 'Certificates', icon: Award },
-    { to: '/admin/audit', label: 'Audit log', icon: History },
+    { to: '/admin/stacks', label: 'Stacks', group: 'Learning', icon: Layers },
+    { to: '/admin/content', label: 'Content', group: 'Learning', icon: BookOpen },
+    { to: '/admin/exam', label: 'Final exams', group: 'Learning', icon: PenSquare },
+    { to: '/admin/reviews', label: 'Review queue', group: 'Learning', icon: ClipboardCheck },
+    { to: '/admin/applications', label: 'Applications', group: 'People', icon: Inbox },
+    { to: '/admin/students', label: 'Students', group: 'People', icon: GraduationCap },
+    { to: '/admin/invitations', label: 'Lead invitations', group: 'People', icon: Mail },
+    { to: '/admin/users', label: 'Users', group: 'People', icon: Users },
+    { to: '/admin/certificates', label: 'Certificates', group: 'Records', icon: Award },
+    { to: '/admin/signatories', label: 'Signatories', group: 'Records', icon: PenLine },
+    { to: '/admin/audit', label: 'Audit log', group: 'Records', icon: History },
     { to: '/admin/profile', label: 'Profile', icon: UserRound },
   ],
 }

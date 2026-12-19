@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { PasswordInput } from '@/components/ui/password-input'
 import { DemoLogin } from '@/demo/demo-login'
 import { IS_DEMO } from '@/lib/supabase'
 import { signInWithPassword } from './api'
@@ -39,8 +40,12 @@ export function LoginPage() {
     setSubmitting(true)
     try {
       await signInWithPassword(values.email, values.password)
-    } catch {
-      toast.error('Incorrect email or password.')
+    } catch (e) {
+      toast.error(
+        (e as { status?: number }).status === 429
+          ? 'Too many attempts. Please wait a few minutes and try again.'
+          : 'Incorrect email or password.',
+      )
     } finally {
       setSubmitting(false)
     }
@@ -79,9 +84,8 @@ export function LoginPage() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="password">Password</Label>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               autoComplete="current-password"
               aria-invalid={!!errors.password}
               aria-describedby={errors.password ? 'password-error' : undefined}

@@ -10,6 +10,7 @@ import { LoadingState } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { useAuth } from '@/features/auth/auth-context'
 import { updatePassword } from '@/features/auth/api'
 import { friendlyError } from '@/lib/errors'
@@ -128,9 +129,8 @@ export function ProfilePage() {
           <CardTitle>Change password</CardTitle>
           <form onSubmit={passwords.handleSubmit(onPassword)} className="mt-5 space-y-4" noValidate>
             <FormField id="profile-password" label="New password" error={pErr.password?.message}>
-              <Input
+              <PasswordInput
                 id="profile-password"
-                type="password"
                 autoComplete="new-password"
                 aria-invalid={!!pErr.password}
                 aria-describedby={pErr.password ? 'profile-password-error' : undefined}
@@ -142,9 +142,8 @@ export function ProfilePage() {
               label="Confirm new password"
               error={pErr.confirm?.message}
             >
-              <Input
+              <PasswordInput
                 id="profile-confirm"
-                type="password"
                 autoComplete="new-password"
                 aria-invalid={!!pErr.confirm}
                 aria-describedby={pErr.confirm ? 'profile-confirm-error' : undefined}

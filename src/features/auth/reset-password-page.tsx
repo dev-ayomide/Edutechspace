@@ -8,9 +8,10 @@ import { FormField } from '@/components/form-field'
 import { LoadingState } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { updatePassword } from './api'
 import { useAuth } from './auth-context'
+import { ConfirmEmailLink, useEmailLink } from './email-link'
 import { homeForRole } from './roles'
 import { passwordChangeError } from '@/lib/errors'
 
@@ -25,6 +26,7 @@ type FormValues = z.infer<typeof schema>
 /** Landing page for the reset email: the link signs the person in with a recovery session. */
 export function ResetPasswordPage() {
   const { status, session, role } = useAuth()
+  const link = useEmailLink()
   const [done, setDone] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const {
@@ -33,6 +35,33 @@ export function ResetPasswordPage() {
     formState: { errors },
   } = useForm<FormValues>({ resolver: zodResolver(schema) })
 
+  const invalid = (
+    <div className="mx-auto max-w-md px-4 py-16">
+      <Card lift="sm" className="p-8">
+        <CardTitle as="h1" className="font-display text-2xl">
+          This reset link is not valid
+        </CardTitle>
+        <CardDescription className="mt-2">
+          It may have expired or already been used. Request a new one and try again.
+        </CardDescription>
+        <Button asChild className="mt-6">
+          <Link to="/forgot-password">Request a new link</Link>
+        </Button>
+      </Card>
+    </div>
+  )
+
+  if (link) {
+    return (
+      <ConfirmEmailLink
+        link={link}
+        title="Reset your password"
+        description="Press the button to continue and choose a new password."
+        action="Continue"
+        invalid={invalid}
+      />
+    )
+  }
   if (status === 'loading') {
     return (
       <div className="mx-auto max-w-md p-6">
@@ -42,23 +71,7 @@ export function ResetPasswordPage() {
   }
   if (done && role) return <Navigate to={homeForRole(role)} replace />
 
-  if (status === 'unauthenticated' || !session) {
-    return (
-      <div className="mx-auto max-w-md px-4 py-16">
-        <Card lift="sm" className="p-8">
-          <CardTitle as="h1" className="font-display text-2xl">
-            This reset link is not valid
-          </CardTitle>
-          <CardDescription className="mt-2">
-            It may have expired or already been used. Request a new one and try again.
-          </CardDescription>
-          <Button asChild className="mt-6">
-            <Link to="/forgot-password">Request a new link</Link>
-          </Button>
-        </Card>
-      </div>
-    )
-  }
+  if (status === 'unauthenticated' || !session) return invalid
 
   const onSubmit = async (values: FormValues) => {
     setSubmitting(true)
@@ -84,9 +97,8 @@ export function ResetPasswordPage() {
         <CardDescription className="mt-1">Use at least 10 characters.</CardDescription>
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
           <FormField id="reset-password" label="New password" error={errors.password?.message}>
-            <Input
+            <PasswordInput
               id="reset-password"
-              type="password"
               autoComplete="new-password"
               aria-invalid={!!errors.password}
               aria-describedby={errors.password ? 'reset-password-error' : undefined}
@@ -98,9 +110,8 @@ export function ResetPasswordPage() {
             label="Confirm new password"
             error={errors.confirm?.message}
           >
-            <Input
+            <PasswordInput
               id="reset-confirm"
-              type="password"
               autoComplete="new-password"
               aria-invalid={!!errors.confirm}
               aria-describedby={errors.confirm ? 'reset-confirm-error' : undefined}
