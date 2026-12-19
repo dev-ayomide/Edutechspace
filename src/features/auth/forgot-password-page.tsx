@@ -30,10 +30,15 @@ export function ForgotPasswordPage() {
     try {
       await requestPasswordReset(email)
     } catch (e) {
-      // A rate limit is worth telling the person about; everything else looks the same as success so the
+      // Say when nothing was sent (rate limit, outage); everything else looks the same as success so the
       // form cannot be used to discover which emails have accounts.
-      if ((e as { status?: number }).status === 429) {
-        toast.error('Too many requests. Please wait a few minutes and try again.')
+      const status = (e as { status?: number }).status
+      if (status === 429 || status === 0 || (status ?? 0) >= 500) {
+        toast.error(
+          status === 429
+            ? 'Too many requests. Please wait a few minutes and try again.'
+            : 'We could not send the email just now. Please try again shortly.',
+        )
         setSubmitting(false)
         return
       }
@@ -53,7 +58,7 @@ export function ForgotPasswordPage() {
             </CardTitle>
             <CardDescription className="mt-2">
               If that address has an account, we have sent a link to choose a new password. It can
-              take a minute to arrive.
+              take a minute to arrive, so check your spam folder too. Only the newest link works.
             </CardDescription>
             <Button asChild variant="outline" className="mt-6">
               <Link to="/login">Back to sign in</Link>

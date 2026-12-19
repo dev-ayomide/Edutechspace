@@ -10,8 +10,10 @@ import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { PasswordInput } from '@/components/ui/password-input'
 import { setPasswordAndName } from './api'
 import { useAuth } from './auth-context'
+import { ConfirmEmailLink, useEmailLink } from './email-link'
 import { homeForRole } from './roles'
 import { passwordChangeError } from '@/lib/errors'
 
@@ -30,6 +32,7 @@ type FormValues = z.infer<typeof schema>
  */
 export function AcceptInvitePage() {
   const { status, session, role, profile } = useAuth()
+  const link = useEmailLink()
   const queryClient = useQueryClient()
   const [done, setDone] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -47,6 +50,39 @@ export function AcceptInvitePage() {
     if (knownName && !getValues('fullName')) setValue('fullName', knownName)
   }, [knownName, getValues, setValue])
 
+  const invalid = (
+    <div className="mx-auto max-w-md px-4 py-16">
+      <Card lift="sm" className="p-8">
+        <CardTitle as="h1" className="text-xl">
+          This invitation link has expired
+        </CardTitle>
+        <CardDescription className="mt-2">
+          Invitation links only work once and for a limited time. Your account is already set up:
+          choose a password using the email address the invitation was sent to, then sign in.
+        </CardDescription>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button asChild>
+            <Link to="/forgot-password">Set my password</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/login">Go to sign in</Link>
+          </Button>
+        </div>
+      </Card>
+    </div>
+  )
+
+  if (link) {
+    return (
+      <ConfirmEmailLink
+        link={link}
+        title="You're invited"
+        description="Press the button to accept your invitation and set up your account."
+        action="Accept invitation"
+        invalid={invalid}
+      />
+    )
+  }
   if (status === 'loading') {
     return (
       <div className="mx-auto max-w-md p-6">
@@ -56,29 +92,7 @@ export function AcceptInvitePage() {
   }
   if (done && role) return <Navigate to={homeForRole(role)} replace />
 
-  if (status === 'unauthenticated' || !session) {
-    return (
-      <div className="mx-auto max-w-md px-4 py-16">
-        <Card lift="sm" className="p-8">
-          <CardTitle as="h1" className="text-xl">
-            This invitation link has expired
-          </CardTitle>
-          <CardDescription className="mt-2">
-            Invitation links only work once and for a limited time. Your account is already set up:
-            choose a password using the email address the invitation was sent to, then sign in.
-          </CardDescription>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button asChild>
-              <Link to="/forgot-password">Set my password</Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link to="/login">Go to sign in</Link>
-            </Button>
-          </div>
-        </Card>
-      </div>
-    )
-  }
+  if (status === 'unauthenticated' || !session) return invalid
 
   const onSubmit = async (values: FormValues) => {
     setSubmitting(true)
@@ -106,16 +120,15 @@ export function AcceptInvitePage() {
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
           {(
             [
-              ['fullName', 'Full name', 'text', 'name'],
-              ['password', 'Password', 'password', 'new-password'],
-              ['confirm', 'Confirm password', 'password', 'new-password'],
+              ['fullName', 'Full name', Input, 'name'],
+              ['password', 'Password', PasswordInput, 'new-password'],
+              ['confirm', 'Confirm password', PasswordInput, 'new-password'],
             ] as const
-          ).map(([name, label, type, autoComplete]) => (
+          ).map(([name, label, Field, autoComplete]) => (
             <div key={name} className="space-y-1.5">
               <Label htmlFor={name}>{label}</Label>
-              <Input
+              <Field
                 id={name}
-                type={type}
                 autoComplete={autoComplete}
                 aria-invalid={!!errors[name]}
                 aria-describedby={errors[name] ? `${name}-error` : undefined}

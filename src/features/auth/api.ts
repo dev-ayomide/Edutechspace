@@ -39,6 +39,14 @@ export async function requestPasswordReset(email: string) {
   if (error) throw error
 }
 
+export type EmailLinkType = 'invite' | 'recovery'
+
+/** Exchanges the one-time token from an email link for a signed-in session. */
+export async function confirmEmailLink(tokenHash: string, type: EmailLinkType) {
+  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type })
+  if (error) throw error
+}
+
 export async function updatePassword(password: string) {
   const { error } = await supabase.auth.updateUser({ password })
   if (error) throw error

@@ -234,6 +234,7 @@ async function acceptInvite(page, email, name) {
   const link = await latestMailLink(email, 'invite')
   await page.goto(link)
   await page.waitForURL(/accept-invite/)
+  await page.getByRole('button', { name: 'Accept invitation' }).click()
   await page.getByLabel('Full name').fill('')
   await page.getByLabel('Full name').pressSequentially(name, { delay: FAST ? 0 : 30 })
   await page.getByLabel('Password', { exact: true }).fill(PW)
@@ -928,6 +929,7 @@ try {
         const link = await latestMailLink(people.student.email, 'recovery')
         await page.goto(link)
         await page.waitForURL(/reset-password/)
+        await page.getByRole('button', { name: 'Continue' }).click()
         const setPassword = async (pw) => {
           await page.getByLabel('New password', { exact: true }).fill(pw)
           await page.getByLabel('Confirm new password').fill(pw)
