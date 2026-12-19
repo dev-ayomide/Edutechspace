@@ -1,13 +1,14 @@
 name: Keep Supabase awake
 
 # Free Supabase projects are paused after about 7 days without activity. This makes a tiny real database read
-# every day (stacks is public by design, so only the public anon key is needed) so the project never idles.
+# four times a day so the project never idles (stacks is public by design, so only the public anon key is needed).
+# GitHub sometimes skips or delays scheduled runs, so one a day was a thin margin.
 # GitHub emails the repo owner if a run fails, which also tells us if the project is already paused or unreachable.
 # Scheduled workflows run from the default branch only, and GitHub stops them after 60 days with no repo activity;
 # re-enable them from the Actions tab if that ever happens.
 on:
   schedule:
-    - cron: '17 6 * * *' # every day at 06:17 UTC
+    - cron: '17 */6 * * *' # 00:17, 06:17, 12:17 and 18:17 UTC
   workflow_dispatch:
 
 permissions: {}
