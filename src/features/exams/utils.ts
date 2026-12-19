@@ -20,3 +20,14 @@ export const attemptsLeft = (
   exam: Pick<MyExam, 'max_attempts' | 'attempts_used'>,
 ): number | null =>
   exam.max_attempts === null ? null : Math.max(0, exam.max_attempts - exam.attempts_used)
+
+/** What the confirmation says before the final exam goes live (and certificates become possible). */
+export function publishWarning(live: number, drafts: number): string {
+  const modules = (n: number) => `${n} module${n === 1 ? '' : 's'}`
+  if (live === 0) {
+    return 'None of your modules are published yet, so nobody can take the exam until you publish some. Publish the exam last, once the whole course is live.'
+  }
+  const first = `Students who finish the ${live === 1 ? 'published module' : `${live} published modules`} can take this exam, and a student who passes gets their certificate straight away.`
+  if (drafts === 0) return `${first} All of your modules are live.`
+  return `${first} ${modules(drafts)} ${drafts === 1 ? 'is' : 'are'} still not published and will not count. Publish the exam last, once every module is live.`
+}
